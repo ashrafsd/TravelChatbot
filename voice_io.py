@@ -1,27 +1,42 @@
-import io, tempfile, os
-from typing import Optional
-from gtts import gTTS
+import os
 import uuid
+from gtts import gTTS
+from pathlib import Path
+import subprocess
 
-def stt_whisper_local(wav_bytes: bytes) -> str:
-    # Use faster-whisper (local) to transcribe
-    # Expect 16kHz mono WAV from streamlit-webrtc
-    import soundfile as sf
-    import numpy as np
-    from faster_whisper import WhisperModel
+AUDIO_DIR = Path("audio_cache")
+AUDIO_DIR.mkdir(exist_ok=True)
+def _tmp(name: str, ext: str) -> str:
+    return str(AUDIO_DIR / f"{name}_{uuid.uuid4().hex}.{ext}")
 
-    model_size = os.getenv("WHISPER_MODEL_SIZE", "base")
-    model = WhisperModel(model_size, compute_type="int8")
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
-        f.write(wav_bytes)
-        temp = f.name
-    segments, _ = model.transcribe(temp, vad_filter=True)
-    text = " ".join([s.text for s in segments]).strip()
-    os.remove(temp)
-    return text
+def stt_whisper_local(audio_path: str) -> str:
+    """
+    Replace this with your actual Whisper call.
+    Example below uses the 'whisper' CLI if installed.
+    """
+    try:
+        # If you installed openai-whisper, this CLI is available.
+        # Or call the Python API instead.
+        result_txt = _tmp("transcript", "txt")
+        subprocess.run(
+            ["whisper", audio_path, "--language", "ar", "--task", "transcribe", "--output_format", "txt", "--output_dir", AUDIO_DIR],
+            check=True
+        )
+        # whisper CLI writes <basename>.txt next to file; find it:
+        base = Path(audio_path).with_suffix("").name
+        txt_file = AUDIO_DIR / f"{base}.txt"
+        if txt_file.exists():
+            return txt_file.read_text(encoding="utf-8").strip()
+        return ""
+    except Exception:
+        # Minimal fallback: return empty, your app can handle gracefully
+        return ""
 
-def tts(text: str, lang_code: str = "en") -> str:
-    # Returns path to generated mp3
-    fn = f"/tmp/{uuid.uuid4().hex}.mp3"
-    gTTS(text=text, lang=("ar" if lang_code=="ar" else "en")).save(fn)
-    return fn
+def tts(text: str, lang: str = "en") -> str:
+    """
+    gTTS-based TTS. Returns path to the generated MP3 file.
+    """
+    out_path = _tmp("tts", "mp3")
+    tts = gTTS(text=text, lang=lang)
+    tts.save(out_path)
+    return out_path
