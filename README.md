@@ -1,25 +1,45 @@
 # TravelChatbot
 
 Project Structure Overview
+
 TravelChatbot/
+
 │
+
 ├── app.py
+
 ├── config.py
+
 ├── ingest.py
+
 ├── rag_pipeline.py
+
 ├── requirements.txt
+
 ├── tools.py
+
 ├── voice_io.py
+
 ├── README.md
+
 ├── __pycache__/
+
 ├── audio_cache/
+
 ├── data/
+
 │   └── docs/
+
 │       └── [PDF files]
+
 └── storage/
+
     └── chroma/
+    
         └── [Chroma DB files]
+        
 ________________________________________
+
 File Roles and Key Functions
 1. app.py
 •	Role: Main Streamlit web app. Handles UI, user input (text/voice), conversation state, and orchestrates the chatbot logic.
@@ -76,7 +96,9 @@ o	tts: Generates MP3 speech from text using gTTS.
 
 8. audio_cache, docs, chroma
 •	Role: Storage directories for audio files, source documents (PDFs), and ChromaDB vector database.
+
 ________________________________________
+
 How It All Works Together
 •	User interacts via Streamlit UI (app.py), sending text or voice queries.
 
